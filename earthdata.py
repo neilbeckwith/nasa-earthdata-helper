@@ -3,10 +3,10 @@
 
 Search collections and granules in NASA's Common Metadata Repository.
 CMR search is public, and anybody can search freely. Anybody can get a
-free Earthdata token for downloading data files. This helper searches
-and lists metadata and data links. Set EARTHDATA_TOKEN in your
-environment and the helper sends it as a bearer header, keeping it in
-your environment.
+free Earthdata token for downloading data files. Earthdata Helper searches
+and lists metadata and data links. Set EARTHDATA_TOKEN in the shell environment. Earthdata Helper
+sends the token as a bearer header. The token stays in the shell
+environment.
 
 Examples:
   python3 earthdata.py collections --keyword FLUXNET

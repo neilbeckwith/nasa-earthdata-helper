@@ -11,14 +11,14 @@ const Q=[
 ["Where do FLUXNET collections sit in Earthdata?",["ORNL DAAC","OB.DAAC","PO.DAAC"],0,"FLUXNET tower collections are archived at ORNL DAAC."],
 ["Which centre serves ocean colour?",["LP DAAC","OB.DAAC","NSIDC"],1,"OB.DAAC is the Ocean Biology Distributed Active Archive Center."],
 ["What is a granule?",["A collection","One data file or scene in a collection","A search keyword"],1,"Collections contain granules, the individual files or scenes."],
-["Where should a token live?",["In the code","In an environment variable","In the README"],1,"An environment variable keeps the token in your own environment."],
-["What format does this helper print?",["CSV","JSON","XML"],1,"JSON, so results pipe into GIS and analysis tools."],
+["Where should a token live?",["In the code","In an environment variable","In the README"],1,"An environment variable keeps the token in the shell environment."],
+["What format does Earthdata Helper print?",["CSV","JSON","XML"],1,"JSON, so results pipe into GIS and analysis tools."],
 ["Which keyword finds tower carbon flux data?",["FLUXNET","MODIS","ICESat"],0,"FLUXNET is the tower network measuring ecosystem carbon and energy fluxes."],
 ["Sea surface height comes mainly from?",["Altimetry","Rain gauges","Flux towers"],0,"Satellite altimeters measure sea surface height."],
 ["What does short_name identify?",["The author","A collection, for granule search","The file size"],1,"Granule search takes the collection short name."]];
-let i=0,score=0;const el=document.getElementById('q');
-function show(){if(i>=Q.length){el.innerHTML='<h2>Done</h2><p>Score '+score+' of '+Q.length+'</p><p><a href="index.html">Back</a></p>';return}
+let i=0,score=0,locked=false;const el=document.getElementById('q');
+function show(){locked=false;if(i>=Q.length){el.innerHTML='<h2>Quiz complete</h2><p>Score '+score+' of '+Q.length+'</p><p><a href="index.html">Back to Earthdata Helper</a></p>';return}
 const [t,opts,ans,why]=Q[i];el.innerHTML='<h2>'+(i+1)+'. '+t+'</h2>'+opts.map((o,j)=>'<button onclick="pick('+j+')">'+o+'</button>').join('')+'<p class="why" id="why"></p>'}
-function pick(j){const [t,opts,ans,why]=Q[i];if(j===ans)score++;document.getElementById('why').textContent=(j===ans?'Correct. ':'Try again. ')+why;document.getElementById('score').textContent='Score '+score;i++;setTimeout(show,1600)}
+function pick(j){if(locked)return;locked=true;const [t,opts,ans,why]=Q[i];if(j===ans)score++;document.querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('why').textContent=(j===ans?'Correct. ':'Correct answer: '+opts[ans]+'. ')+why;document.getElementById('score').textContent='Score '+score+' of '+Q.length;i++;setTimeout(show,2200)}
 show();
 </script></body></html>
