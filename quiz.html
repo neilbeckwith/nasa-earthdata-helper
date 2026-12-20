@@ -7,11 +7,11 @@
 <script>
 const Q=[
 ["What does CMR stand for?",["Common Metadata Repository","Climate Model Registry","Coastal Monitoring Record"],0,"CMR is NASA's Common Metadata Repository, the catalogue behind Earthdata search."],
-["Does CMR collection search need a token?",["Yes, always","No, search is public","Only on weekends"],1,"Search is public. A token is needed to download data files."],
+["How does CMR collection search work?",["Search is public and free","Search takes a paid subscription","Search opens on weekends"],0,"Search is public, and anybody can get a free token for downloading data files."],
 ["Where do FLUXNET collections sit in Earthdata?",["ORNL DAAC","OB.DAAC","PO.DAAC"],0,"FLUXNET tower collections are archived at ORNL DAAC."],
 ["Which centre serves ocean colour?",["LP DAAC","OB.DAAC","NSIDC"],1,"OB.DAAC is the Ocean Biology Distributed Active Archive Center."],
 ["What is a granule?",["A collection","One data file or scene in a collection","A search keyword"],1,"Collections contain granules, the individual files or scenes."],
-["Where should a token live?",["In the code","In an environment variable","In the README"],1,"Environment variable, never in code or a public repo."],
+["Where should a token live?",["In the code","In an environment variable","In the README"],1,"An environment variable keeps the token in your own environment."],
 ["What format does this helper print?",["CSV","JSON","XML"],1,"JSON, so results pipe into GIS and analysis tools."],
 ["Which keyword finds tower carbon flux data?",["FLUXNET","MODIS","ICESat"],0,"FLUXNET is the tower network measuring ecosystem carbon and energy fluxes."],
 ["Sea surface height comes mainly from?",["Altimetry","Rain gauges","Flux towers"],0,"Satellite altimeters measure sea surface height."],
@@ -19,6 +19,6 @@ const Q=[
 let i=0,score=0;const el=document.getElementById('q');
 function show(){if(i>=Q.length){el.innerHTML='<h2>Done</h2><p>Score '+score+' of '+Q.length+'</p><p><a href="index.html">Back</a></p>';return}
 const [t,opts,ans,why]=Q[i];el.innerHTML='<h2>'+(i+1)+'. '+t+'</h2>'+opts.map((o,j)=>'<button onclick="pick('+j+')">'+o+'</button>').join('')+'<p class="why" id="why"></p>'}
-function pick(j){const [t,opts,ans,why]=Q[i];if(j===ans)score++;document.getElementById('why').textContent=(j===ans?'Correct. ':'Not quite. ')+why;document.getElementById('score').textContent='Score '+score;i++;setTimeout(show,1600)}
+function pick(j){const [t,opts,ans,why]=Q[i];if(j===ans)score++;document.getElementById('why').textContent=(j===ans?'Correct. ':'Try again. ')+why;document.getElementById('score').textContent='Score '+score;i++;setTimeout(show,1600)}
 show();
 </script></body></html>

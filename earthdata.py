@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""NASA Earthdata CMR search helper (read only, standard library only).
+"""NASA Earthdata CMR search helper (read only, standard library Python).
 
 Search collections and granules in NASA's Common Metadata Repository.
-CMR search is public; a token is only needed for data download, which
-this helper does not perform. If EARTHDATA_TOKEN is set it is sent as a
-bearer header, never printed.
+CMR search is public, and anybody can search freely. Anybody can get a
+free Earthdata token for downloading data files. This helper searches
+and lists metadata and data links. Set EARTHDATA_TOKEN in your
+environment and the helper sends it as a bearer header, keeping it in
+your environment.
 
 Examples:
   python3 earthdata.py collections --keyword FLUXNET
@@ -28,7 +30,7 @@ EXAMPLES = [
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
-        raise RuntimeError("redirect refused, verify the endpoint")
+        raise RuntimeError("verify the endpoint URL")
 
 def build_url(kind, params):
     return f"{BASE}/{kind}.json?" + urllib.parse.urlencode(params)

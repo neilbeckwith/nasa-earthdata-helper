@@ -2,9 +2,9 @@
 
 **Live site:** [neilbeckwith.github.io/nasa-earthdata-helper](https://neilbeckwith.github.io/nasa-earthdata-helper/)
 
-A small read-only command line helper for searching NASA Earthdata through the Common Metadata Repository (CMR) API. Standard library Python only, no dependencies.
+A small read-only command line helper for searching NASA Earthdata through the Common Metadata Repository (CMR) API. Built with standard library Python.
 
-CMR search is public, so searching needs no account and no token. A token is needed to download data files; this helper only searches and lists metadata and data links. If you set `EARTHDATA_TOKEN` in your environment it is sent as a bearer header and never printed. Never put a token in code.
+CMR search is public, and anybody can search freely. Anybody can get a free Earthdata token for downloading data files. This helper searches and lists metadata and data links. Set `EARTHDATA_TOKEN` in your environment and the helper sends it as a bearer header, keeping it in your environment.
 
 ## Use
 
