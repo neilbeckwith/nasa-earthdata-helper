@@ -2,9 +2,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ten question quiz on NASA Earthdata and the CMR search API.">
 <title>Earthdata Quiz</title>
-<style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.55;color:#1c2b33;background:#f7f5ef}button{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border:1px solid #b9b09a;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.why{color:#345}</style></head>
-<body><h1>Earthdata Quiz</h1><p id="score"></p><div id="q"></div>
-<script>
+<style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.55;color:#1c2b33;background:#f7f5ef}button{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border:1px solid #b9b09a;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.why{color:#345}</style><style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
+:focus-visible{outline:3px solid #d97706!important;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:999;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;color:#fff}
+button{min-height:24px;min-width:24px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
+input[type=range]{min-height:24px}
+.backlink{display:inline-block;padding:.35rem 0}
+a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><a class="skip-link" href="#main">Skip to main content</a><main id="main" tabindex="-1"><h1>Earthdata Quiz</h1><p id="score" role="status"></p><div id="q"></div>
+</main><script>
 const Q=[
 ["What does CMR stand for?",["Common Metadata Repository","Climate Model Registry","Coastal Monitoring Record"],0,"CMR is NASA's Common Metadata Repository, the catalogue behind Earthdata search."],
 ["How does CMR collection search work?",["Search is public and free","Search takes a paid subscription","Search opens on weekends"],0,"Search is public, and anybody can get a free token for downloading data files."],
@@ -18,7 +29,7 @@ const Q=[
 ["What does short_name identify?",["The author","A collection, for granule search","The file size"],1,"Granule search takes the collection short name."]];
 let i=0,score=0,locked=false;const el=document.getElementById('q');
 function show(){locked=false;if(i>=Q.length){el.innerHTML='<h2>Quiz complete</h2><p>Score '+score+' of '+Q.length+'</p><p><a href="index.html">Back to Earthdata Helper</a></p>';return}
-const [t,opts,ans,why]=Q[i];el.innerHTML='<h2>'+(i+1)+'. '+t+'</h2>'+opts.map((o,j)=>'<button onclick="pick('+j+')">'+o+'</button>').join('')+'<p class="why" id="why"></p>'}
+const [t,opts,ans,why]=Q[i];el.innerHTML='<h2 tabindex="-1" id="qh">'+(i+1)+'. '+t+'</h2>'+opts.map((o,j)=>'<button onclick="pick('+j+')">'+o+'</button>').join('')+'<p class="why" id="why" role="status"></p>'}
 function pick(j){if(locked)return;locked=true;const [t,opts,ans,why]=Q[i];if(j===ans)score++;document.querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('why').textContent=(j===ans?'Correct. ':'Correct answer: '+opts[ans]+'. ')+why;document.getElementById('score').textContent='Score '+score+' of '+Q.length;i++;setTimeout(show,2200)}
 show();
 </script></body></html>

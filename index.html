@@ -2,10 +2,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Search NASA Earthdata collections and granules from the command line: FLUXNET, ocean colour, sea surface temperature and more.">
 <title>NASA Earthdata Helper</title>
-<style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.55;color:#1c2b33;background:#f7f5ef}h1{font-size:2rem}code{background:#e9e4d8;padding:2px 6px;border-radius:4px}pre{background:#16323f;color:#eaf2f2;padding:16px;border-radius:8px;overflow:auto}.card{background:#fff;border:1px solid #d8d2c2;border-radius:10px;padding:18px;margin:16px 0}a{color:#0b5f7a}.build{color:#6b7a80;font-size:.85rem}</style></head>
-<body><p class="build">Build 2026-12-19.3</p><h1>NASA Earthdata Helper</h1>
+<style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.55;color:#1c2b33;background:#f7f5ef}h1{font-size:2rem}code{background:#e9e4d8;padding:2px 6px;border-radius:4px}pre{background:#16323f;color:#eaf2f2;padding:16px;border-radius:8px;overflow:auto}.card{background:#fff;border:1px solid #d8d2c2;border-radius:10px;padding:18px;margin:16px 0}a{color:#0b5f7a}.build{color:#4f5f66;font-size:.85rem}</style><style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
+:focus-visible{outline:3px solid #d97706!important;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:999;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;color:#fff}
+button{min-height:24px;min-width:24px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:none}
+input[type=range]{min-height:24px}
+.backlink{display:inline-block;padding:.35rem 0}
+a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><a class="skip-link" href="#main">Skip to main content</a><main id="main" tabindex="-1"><p class="build">Build 2026-12-19.3</p><h1>NASA Earthdata Helper</h1>
 <p>A read-only command line helper for searching NASA Earthdata through the Common Metadata Repository (CMR) API. Built with standard library Python. CMR search is public, and anybody can search freely. Anybody can get a free Earthdata token for downloading data files.</p>
-<div class="card"><h2>Search</h2><pre>python3 earthdata.py collections --keyword FLUXNET
+<div class="card"><h2>Search</h2><pre tabindex="0" role="region" aria-label="Example commands, scrollable">python3 earthdata.py collections --keyword FLUXNET
 python3 earthdata.py collections --keyword "ocean color chlorophyll"
 python3 earthdata.py granules --short-name MODISA_L3m_CHL --page-size 5
 python3 earthdata.py examples</pre></div>
@@ -14,5 +25,5 @@ python3 earthdata.py examples</pre></div>
 <p>Output is JSON with collection id, short name, title, data centre, time range and DOI, so results pipe cleanly into GIS and analysis workflows.</p></div>
 <p><a href="quiz.html">Take the quiz</a> · <a href="https://github.com/neilbeckwith/nasa-earthdata-helper">Source on GitHub</a></p>
 <h2>Sources</h2><p>NASA Earthdata, Common Metadata Repository search API, <a href="https://cmr.earthdata.nasa.gov/search/">cmr.earthdata.nasa.gov/search</a>. NASA Earthdata login, <a href="https://urs.earthdata.nasa.gov/">urs.earthdata.nasa.gov</a>.</p>
-<footer><p class="build">AI training and text and data mining require prior written permission from Neil Beckwith.</p></footer>
+</main><footer><p class="build">AI training and text and data mining require prior written permission from Neil Beckwith.</p></footer>
 </body></html>
