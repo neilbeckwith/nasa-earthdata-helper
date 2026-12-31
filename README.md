@@ -6,6 +6,8 @@ A small read-only command line helper for searching NASA Earthdata through the C
 
 CMR search is public, and anybody can search freely. Anybody can get a free Earthdata token for downloading data files. Earthdata Helper searches and lists metadata and data links. Set `EARTHDATA_TOKEN` in the shell environment. Earthdata Helper sends the token as a bearer header. The token stays in the shell environment.
 
+Interactive field: [orbital swath field](https://neilbeckwith.github.io/nasa-earthdata-helper/field.html) — swaths, revisit, cloud masking, and granule flow over a study tile, with live illustrative readouts for choosing collections.
+
 ## Use
 
 ```bash
