@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive orbital swath and granule-flow field for choosing NASA Earthdata collections: revisit, cloud masking, resolution, and data volume over a study tile.">
+<title>Orbital Swath Field | NASA Earthdata Helper</title>
+<style>
+:root{--bg:#ffffff;--surface:#f4f8fa;--card:#ffffff;--text:#14232c;--muted:#4d626e;--border:#c9d8e0;--accent:#0b5f7a;--accent2:#b45309;--bio:#15803d;--phys:#0369a1;--chem:#b45309;--focus:#d97706}
+html[data-theme="night"]{--bg:#0a141c;--surface:#10202c;--card:#0f1e29;--text:#e6f0f5;--muted:#a8bfca;--border:#2a4354;--accent:#5ec8e6;--accent2:#fbbf24;--bio:#4ade80;--phys:#38bdf8;--chem:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--text);line-height:1.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:99}
+.skip-link:focus{left:0}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 16px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 4px}
+.topbar a{color:var(--accent)}
+button{font:inherit;min-height:36px;min-width:36px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:6px 12px}
+button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="night"] button[aria-pressed="true"]{color:#06222e}
+h1{font-size:1.9rem;margin:.2rem 0 .3rem}
+.lede{color:var(--muted);max-width:72ch;margin:.2rem 0 12px}
+.stage{position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+canvas{display:block;width:100%;height:min(62vh,560px);min-height:340px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hint{position:absolute;left:10px;bottom:8px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:3px 9px;font-size:.82rem;color:var(--muted);pointer-events:none}
+.popup{position:absolute;right:10px;top:10px;max-width:min(320px,86vw);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.92rem}
+.popup h2{font-size:1.02rem;margin:0 28px 4px 0}
+.popup p{margin:.25rem 0}
+.popup .close{position:absolute;right:6px;top:6px;min-height:28px;min-width:28px;padding:0 6px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.panel h2{font-size:1rem;margin:0 0 8px}
+label.slider{display:block;font-size:.92rem;margin:10px 0 2px}
+label.slider output{float:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:bold}
+input[type=range]{width:100%;min-height:28px;accent-color:var(--accent)}
+.layers{display:flex;flex-wrap:wrap;gap:8px}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 14px}
+.readout{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--accent);border-radius:10px;padding:10px 14px}
+.readout .value{font-size:1.55rem;font-weight:bold;font-variant-numeric:tabular-nums}
+.readout .label{color:var(--muted);font-size:.88rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0 0 14px}
+.card{text-align:left;height:100%}
+.card strong{display:block;margin-bottom:2px}
+.card span{color:var(--muted);font-size:.88rem}
+.card .tag{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.tag.bio{color:var(--bio)}.tag.phys{color:var(--phys)}.tag.chem{color:var(--chem)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted);margin:0 0 14px;padding:0;list-style:none}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--border)}
+details{border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:bold;min-height:28px}
+details p,details li{font-size:.94rem}
+footer{padding:18px 16px 28px;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header>
+  <div class="topbar">
+    <a href="index.html">&larr; NASA Earthdata Helper</a>
+    <button id="themeToggle" type="button" aria-pressed="false">Night</button>
+  </div>
+  <h1>Orbital swath field</h1>
+  <p class="lede">Satellite swaths sweep a 100 km &times; 100 km study tile. Particles are granule data flowing along each swath to the archive; grey cells are cloud-masked. Drag to pan, scroll or pinch to zoom, tap a satellite, a ground cell, or a collection card.</p>
+</header>
+<main id="main" tabindex="-1">
+  <section class="stage" aria-label="Interactive orbital swath field">
+    <canvas id="field" aria-label="Canvas showing satellite swaths, cloud masking, and granule flow over a landscape grid"></canvas>
+    <div class="hint">Drag pan &middot; wheel / pinch zoom &middot; tap satellite or cell</div>
+    <div class="popup" id="popup" hidden>
+      <button class="close" id="popupClose" type="button" aria-label="Close popup">&times;</button>
+      <h2 id="popupTitle"></h2>
+      <div id="popupBody"></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <section class="panel" aria-label="Essential variable layers">
+      <h2>Essential variable layers</h2>
+      <div class="layers">
+        <button type="button" class="layerBtn" data-layer="bio" aria-pressed="true">Biological</button>
+        <button type="button" class="layerBtn" data-layer="phys" aria-pressed="true">Physical</button>
+        <button type="button" class="layerBtn" data-layer="chem" aria-pressed="false">Chemical</button>
+      </div>
+      <p style="font-size:.9rem;color:var(--muted)">Biological: NDVI/EVI vegetation, ocean chlorophyll. Physical: sea and land surface temperature, precipitation, soil moisture, wind. Chemical: aerosol optical depth, NO<sub>2</sub>/CO columns, burned area.</p>
+      <button type="button" id="pauseBtn" aria-pressed="false">Pause flow</button>
+      <button type="button" id="resetBtn">Reset view</button>
+    </section>
+    <section class="panel" aria-label="Observation controls">
+      <h2>Observation controls</h2>
+      <label class="slider" for="cloud">Cloud cover <output id="cloudOut"></output></label>
+      <input id="cloud" type="range" min="0" max="90" step="1" value="40">
+      <label class="slider" for="revisit">Revisit interval <output id="revisitOut"></output></label>
+      <input id="revisit" type="range" min="0.5" max="16" step="0.5" value="1">
+      <label class="slider" for="resolution">Spatial resolution <output id="resolutionOut"></output></label>
+      <input id="resolution" type="range" min="0" max="5" step="1" value="1">
+      <label class="slider" for="window">Time window <output id="windowOut"></output></label>
+      <input id="window" type="range" min="1" max="90" step="1" value="30">
+    </section>
+  </div>
+
+  <section class="readouts" aria-label="Live illustrative readouts">
+    <div class="readout"><div class="value" id="usableOut"></div><div class="label">usable clear-sky observations per month, optical layers (illustrative)</div></div>
+    <div class="readout"><div class="value" id="coverageOut"></div><div class="label">of tile cells clear at least once in the time window (illustrative)</div></div>
+    <div class="readout"><div class="value" id="volumeOut"></div><div class="label" id="volumeLabel">data volume for the window (illustrative)</div></div>
+    <div class="readout"><div class="value" id="cellsOut"></div><div class="label">ground cells per observation, 10,000 km&sup2; tile denominator</div></div>
+  </section>
+
+  <ul class="legend" aria-label="Legend with units">
+    <li><span class="swatch" style="background:#22c55e"></span>NDVI/EVI (dimensionless, &minus;1 to 1); chlorophyll (mg/m&sup3;)</li>
+    <li><span class="swatch" style="background:#0284c7"></span>SST/LST (&deg;C); precipitation (mm/day); soil moisture (m&sup3;/m&sup3;); wind (m/s)</li>
+    <li><span class="swatch" style="background:#d97706"></span>Aerosol optical depth (dimensionless); NO<sub>2</sub>/CO column (molecules/cm&sup2;); burned area (ha)</li>
+    <li><span class="swatch" style="background:#9aa7ad"></span>Cloud-masked cell (no optical retrieval)</li>
+    <li><span class="swatch" style="background:#e8f1f5"></span>Swath footprint (one orbital pass)</li>
+  </ul>
+
+  <h2 style="font-size:1.15rem">Collection cards</h2>
+  <div class="cards" id="cards"></div>
+
+  <details>
+    <summary>Rendered imagery (GIBS) versus numeric granules (Earthdata)</summary>
+    <p>Global Imagery Browse Services (GIBS) serves rendered map imagery for viewing in Worldview and GIS clients, with no key required for the tile services (National Aeronautics and Space Administration [NASA], n.d.-a). Rendered colours support visual inspection and layer comparison. Numeric analysis uses the underlying granule files: search the Common Metadata Repository (CMR) catalogue without a key, then download granules with a free Earthdata Login token (NASA, n.d.-b). This helper searches CMR metadata; the field on this page is a teaching model, and every value shown is illustrative.</p>
+  </details>
+  <details>
+    <summary>How the readouts are computed (conditions)</summary>
+    <p>Tile: 100 km &times; 100 km = 10,000 km&sup2;. Passes per month = 30 days &divide; revisit interval. Usable observations per month = passes &times; (1 &minus; cloud fraction), the clear-sky share for optical retrievals; microwave soil moisture and precipitation retrievals retain signal through most cloud, so their usable count sits closer to the full pass count. Clear-at-least-once coverage = 1 &minus; (cloud fraction)<sup>passes in window</sup>, assuming cloud placement is independent between passes. Data volume = cells per observation &times; 4 bytes per cell per variable &times; variables in enabled layers &times; passes in window, uncompressed, one variable layer per essential variable listed. Real granules add quality layers, geolocation, and compression, so treat volume as an order-of-magnitude planning figure with the stated denominator.</p>
+  </details>
+  <details>
+    <summary>Choosing a collection</summary>
+    <p>Match revisit to the process rate first: daily MODIS and Visible Infrared Imaging Radiometer Suite (VIIRS) products suit phenology, temperature, and fire; 16-day vegetation composites such as MOD13Q1 trade time for cloud-free coverage (Didan, 2021). Match resolution to the decision unit second, because cell count and volume grow with the square of finer resolution. Check the processing level and quality layers third, and record the collection version with every result, since reprocessing changes values.</p>
+  </details>
+  <details>
+    <summary>Sources</summary>
+    <ul>
+      <li>Didan, K. (2021). <i>MODIS/Terra vegetation indices 16-day L3 global 250 m SIN grid V061</i> [Data set]. NASA Land Processes Distributed Active Archive Center. https://doi.org/10.5067/MODIS/MOD13Q1.061</li>
+      <li>Entekhabi, D., Njoku, E. G., O&rsquo;Neill, P. E., Kellogg, K. H., Crow, W. T., Edelstein, W. N., Entin, J. K., Goodman, S. D., Jackson, T. J., Johnson, J., Kimball, J., Piepmeier, J. R., Koster, R. D., Martin, N., McDonald, K. C., Moghaddam, M., Moran, S., Reichle, R., Shi, J. C., &hellip; Van Zyl, J. (2010). The Soil Moisture Active Passive (SMAP) mission. <i>Proceedings of the IEEE, 98</i>(5), 704&ndash;716. https://doi.org/10.1109/JPROC.2010.2043918</li>
+      <li>Giglio, L., Justice, C., Boschetti, L., &amp; Roy, D. (2021). <i>MODIS/Terra+Aqua burned area monthly L3 global 500 m SIN grid V061</i> [Data set]. NASA Land Processes Distributed Active Archive Center. https://doi.org/10.5067/MODIS/MCD64A1.061</li>
+      <li>Levy, R. C., Mattoo, S., Munchak, L. A., Remer, L. A., Sayer, A. M., Patadia, F., &amp; Hsu, N. C. (2013). The Collection 6 MODIS aerosol products over land and ocean. <i>Atmospheric Measurement Techniques, 6</i>(11), 2989&ndash;3034. https://doi.org/10.5194/amt-6-2989-2013</li>
+      <li>National Aeronautics and Space Administration. (n.d.-a). <i>Global Imagery Browse Services APIs</i>. NASA Earthdata. https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api</li>
+      <li>National Aeronautics and Space Administration. (n.d.-b). <i>Common Metadata Repository search API</i>. NASA Earthdata. https://cmr.earthdata.nasa.gov/search/</li>
+      <li>Veefkind, J. P., de Haan, J. F., Brinksma, E. J., Kroon, M., &amp; Levelt, P. F. (2006). Total ozone from the Ozone Monitoring Instrument (OMI) using the DOAS technique. <i>IEEE Transactions on Geoscience and Remote Sensing, 44</i>(5), 1239&ndash;1244. https://doi.org/10.1109/TGRS.2006.871204</li>
+      <li>Wan, Z. (2021). <i>MODIS/Terra land surface temperature/emissivity daily L3 global 1 km SIN grid V061</i> [Data set]. NASA Land Processes Distributed Active Archive Center. https://doi.org/10.5067/MODIS/MOD11A1.061</li>
+    </ul>
+  </details>
+  <p><a href="index.html">Helper home</a> &middot; <a href="quiz.html">Take the quiz</a> &middot; <a href="https://github.com/neilbeckwith/nasa-earthdata-helper">Source on GitHub</a></p>
+</main>
+<footer><p>AI training and text and data mining require prior written permission from Neil Beckwith.</p></footer>
+<script>
+"use strict";
+/* Orbital swath field: swaths sweep a study tile, cloud masks optical cells,
+   granule particles stream along-track to an archive node. */
+var TILE_KM = 100, TILE_AREA_KM2 = 10000, BYTES_PER_CELL = 4;
+var RESOLUTIONS = [250, 500, 1000, 4000, 9000, 25000]; /* metres */
+var LAYERS = {
+  bio:  { label: "Biological", color: "#16a34a", variables: 2 },
+  phys: { label: "Physical",   color: "#0284c7", variables: 4 },
+  chem: { label: "Chemical",   color: "#d97706", variables: 3 }
+};
+var COLLECTIONS = [
+  { layer: "bio", name: "MOD13Q1 vegetation indices", short: "MODIS Terra NDVI/EVI, 250 m, 16-day composite (Didan, 2021).",
+    body: "NDVI and EVI are dimensionless, from -1 to 1. The 16-day composite selects clear views, trading time resolution for coverage. Search CMR for MOD13Q1, then download granules with an Earthdata token." },
+  { layer: "bio", name: "MODISA_L3m_CHL ocean chlorophyll", short: "MODIS Aqua ocean colour chlorophyll, mg/m3, daily to monthly L3 means.",
+    body: "Chlorophyll concentration in mg/m3 tracks phytoplankton biomass in surface water. Cloud and sun glint mask retrievals, so monthly means fill gaps that daily granules leave." },
+  { layer: "phys", name: "MOD11A1 land surface temperature", short: "MODIS Terra LST/emissivity, 1 km, daily, degrees Celsius (Wan, 2021).",
+    body: "Land surface temperature in degrees Celsius, with emissivity and quality layers in each granule. Clear-sky only: cloud-masked cells carry fill values, exactly as the grey cells show." },
+  { layer: "phys", name: "SPL3SMP_E SMAP soil moisture", short: "SMAP L3 enhanced soil moisture, 9 km, m3/m3 (Entekhabi et al., 2010).",
+    body: "Volumetric soil moisture in m3/m3 from L-band microwave emission. Microwave signal passes through most cloud, so usable observations stay near the pass count even under the cloud slider." },
+  { layer: "phys", name: "GPM IMERG precipitation", short: "GPM IMERG merged precipitation, 0.1 degree, mm/day, half-hourly to daily.",
+    body: "Precipitation rate in mm/day, merged from the GPM constellation and calibrated gauges in the Final Run. Fine time steps suit storm totals; daily files suit water budgets." },
+  { layer: "phys", name: "Sea surface temperature and wind", short: "MODIS/VIIRS SST in degrees Celsius; scatterometer wind in m/s over ocean.",
+    body: "SST retrievals are clear-sky optical and infrared products. Ocean wind vectors in m/s come from scatterometers and retain coverage through cloud, a physical-layer contrast worth checking per collection." },
+  { layer: "chem", name: "MOD04 aerosol optical depth", short: "MODIS aerosol optical depth, dimensionless, 3 km and 10 km (Levy et al., 2013).",
+    body: "Aerosol optical depth is dimensionless column extinction. Bright surfaces and cloud edges raise retrieval uncertainty, so the quality layer travels with every granule." },
+  { layer: "chem", name: "OMI NO2 and MOPITT CO columns", short: "OMI nitrogen dioxide and MOPITT carbon monoxide columns, molecules/cm2 (Veefkind et al., 2006).",
+    body: "Trace-gas columns in molecules/cm2 measure the full atmospheric column, not surface concentration. Cloud fraction screens each pixel before averaging." },
+  { layer: "chem", name: "MCD64A1 burned area", short: "MODIS Terra+Aqua burned area, 500 m, monthly, hectares per cell (Giglio et al., 2021).",
+    body: "Burn date and uncertainty per 500 m cell, summarised as burned hectares. Monthly compositing waits for clear views after fire, so latency is part of the product design." }
+];
+var state = { cloud: 0.40, revisit: 1, resIdx: 1, windowDays: 30,
+  layers: { bio: true, phys: true, chem: false }, paused: false,
+  scale: 1, ox: 0, oy: 0 };
+var canvas = document.getElementById("field"), ctx = canvas.getContext("2d");
+var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function resize() {
+  var r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+}
+window.addEventListener("resize", resize); resize();
+
+/* Deterministic landscape: value noise decides land, water, and cell values. */
+function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
+function noise(x, y) {
+  var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  return hash(xi, yi) * (1 - u) * (1 - v) + hash(xi + 1, yi) * u * (1 - v) +
+         hash(xi, yi + 1) * (1 - u) * v + hash(xi + 1, yi + 1) * u * v;
+}
+function isLand(u, v) { return noise(u * 3.1 + 7, v * 3.1 + 3) + 0.35 * noise(u * 9, v * 9) > 0.62; }
+function cellValue(u, v, layer) {
+  if (layer === "bio") return isLand(u, v) ? 0.25 + 0.65 * noise(u * 6 + 20, v * 6) : 0.15 + 0.8 * noise(u * 7 + 40, v * 7);
+  if (layer === "phys") return 0.2 + 0.75 * noise(u * 4 + 60, v * 4 + 9);
+  return 0.1 + 0.85 * Math.pow(noise(u * 5 + 90, v * 5), 2);
+}
+/* Cloud field drifts slowly; a cell is masked when cloud density passes the slider threshold. */
+var cloudSeed = 0;
+function cloudAt(u, v, t) {
+  return noise(u * 4.5 + cloudSeed + t * 0.008, v * 4.5 + 31) * 0.7 +
+         noise(u * 11 + t * 0.012, v * 11 + 5) * 0.3;
+}
+function isMasked(u, v, t) { return cloudAt(u, v, t) > 1 - state.cloud * 0.92; }
+
+/* Three satellites on inclined tracks; head position advances along-track,
+   swath band trails behind, granule particles stream from swath to archive. */
+var SATS = [
+  { name: "Terra / MODIS", angle: -0.42, offset: 0.08, speed: 0.055, phase: 0.0, swath: 0.34 },
+  { name: "Aqua / MODIS", angle: -0.42, offset: 0.52, speed: 0.055, phase: 0.45, swath: 0.34 },
+  { name: "Suomi NPP / VIIRS", angle: -0.38, offset: 0.86, speed: 0.062, phase: 0.8, swath: 0.42 }
+];
+var particles = [];
+function enabledLayers() { return Object.keys(LAYERS).filter(function (k) { return state.layers[k]; }); }
+function spawnParticle(t) {
+  var sat = SATS[Math.floor(Math.random() * SATS.length)];
+  var layers = enabledLayers(); if (!layers.length) return;
+  var layer = layers[Math.floor(Math.random() * layers.length)];
+  var along = ((t * sat.speed + sat.phase) % 1.3) - 0.15;
+  var across = (Math.random() - 0.5) * sat.swath;
+  var ca = Math.cos(sat.angle), sa = Math.sin(sat.angle);
+  var u = sat.offset + across * ca - along * sa * 0.4;
+  var v = along + across * sa * 0.4;
+  particles.push({ u: u, v: v, layer: layer, life: 0, maxLife: 90 + Math.random() * 70,
+    masked: isMasked(u, v, t), r: 1.4 + Math.random() * 1.8 });
+}
+var ARCHIVE = { u: 0.94, v: 0.06 };
+function night() { return document.documentElement.getAttribute("data-theme") === "night"; }
+
+function draw(t) {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = night() ? "#0d1c28" : "#eef5f8"; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.translate(state.ox, state.oy); ctx.scale(state.scale, state.scale);
+  var S = Math.max(W, H);
+  function X(u) { return u * S; } function Y(v) { return v * S * 0.72; }
+  /* Ground cells at slider resolution, tinted by enabled layers. */
+  var resM = RESOLUTIONS[state.resIdx];
+  var cellsAcross = Math.max(12, Math.min(90, Math.round(TILE_KM * 1000 / resM / 4)));
+  var cw = S / cellsAcross, ch = S * 0.72 / cellsAcross;
+  var layers = enabledLayers();
+  for (var i = 0; i < cellsAcross; i++) for (var j = 0; j < cellsAcross; j++) {
+    var u = (i + 0.5) / cellsAcross, v = (j + 0.5) / cellsAcross;
+    var land = isLand(u, v);
+    ctx.fillStyle = land ? (night() ? "#1d3325" : "#dfe9d2") : (night() ? "#123043" : "#cfe6f2");
+    ctx.fillRect(i * cw, j * ch, cw + 0.5, ch + 0.5);
+    if (layers.length) {
+      var layer = layers[(i + j) % layers.length];
+      var val = cellValue(u, v, layer);
+      ctx.globalAlpha = 0.10 + 0.38 * val;
+      ctx.fillStyle = LAYERS[layer].color;
+      ctx.fillRect(i * cw, j * ch, cw + 0.5, ch + 0.5);
+      ctx.globalAlpha = 1;
+    }
+    if (isMasked(u, v, t)) {
+      ctx.fillStyle = night() ? "rgba(160,175,185,0.55)" : "rgba(148,163,170,0.55)";
+      ctx.fillRect(i * cw, j * ch, cw + 0.5, ch + 0.5);
+    }
+  }
+  /* Graticule. */
+  ctx.strokeStyle = night() ? "rgba(140,180,200,0.25)" : "rgba(60,100,120,0.22)"; ctx.lineWidth = 1 / state.scale;
+  for (var g = 0; g <= 10; g++) {
+    ctx.beginPath(); ctx.moveTo(X(g / 10), 0); ctx.lineTo(X(g / 10), Y(1)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, Y(g / 10)); ctx.lineTo(X(1), Y(g / 10)); ctx.stroke();
+  }
+  /* Previous-pass tracks: spacing tightens as revisit shortens. */
+  var trackGap = 0.06 + state.revisit * 0.035;
+  ctx.strokeStyle = night() ? "rgba(120,190,220,0.28)" : "rgba(11,95,122,0.28)";
+  ctx.setLineDash([5 / state.scale, 5 / state.scale]);
+  SATS.forEach(function (sat) {
+    for (var k = -2; k <= 2; k++) {
+      if (k === 0) continue;
+      var off = sat.offset + k * trackGap; if (off < -0.2 || off > 1.2) continue;
+      ctx.beginPath();
+      ctx.moveTo(X(off + Math.sin(sat.angle) * 0.2), Y(-0.1));
+      ctx.lineTo(X(off - Math.sin(sat.angle) * 0.55), Y(1.1));
+      ctx.stroke();
+    }
+  });
+  ctx.setLineDash([]);
+  /* Active swaths with scan line and satellite marker. */
+  SATS.forEach(function (sat) {
+    var along = ((t * sat.speed + sat.phase) % 1.3) - 0.15;
+    var ca = Math.cos(sat.angle), sa = Math.sin(sat.angle);
+    var hu = sat.offset - along * sa * 0.4, hv = along;
+    ctx.save();
+    ctx.translate(X(hu), Y(hv)); ctx.rotate(sat.angle);
+    var sw = sat.swath * S, trail = S * 0.55;
+    var grad = ctx.createLinearGradient(0, -trail, 0, 0);
+    grad.addColorStop(0, "rgba(56,160,200,0)");
+    grad.addColorStop(1, night() ? "rgba(56,160,200,0.30)" : "rgba(56,160,200,0.22)");
+    ctx.fillStyle = grad; ctx.fillRect(-sw / 2, -trail, sw, trail);
+    ctx.strokeStyle = night() ? "#7dd3fc" : "#0b5f7a"; ctx.lineWidth = 2 / state.scale;
+    ctx.beginPath(); ctx.moveTo(-sw / 2, 0); ctx.lineTo(sw / 2, 0); ctx.stroke();
+    /* Satellite body and solar panels. */
+    ctx.fillStyle = night() ? "#e2e8f0" : "#334155";
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.fillStyle = "#2563eb"; ctx.fillRect(-22, -3.5, 15, 7); ctx.fillRect(7, -3.5, 15, 7);
+    ctx.restore();
+    sat._hu = hu; sat._hv = hv;
+    ctx.fillStyle = night() ? "#cfe8f2" : "#14313f";
+    ctx.font = (12 / state.scale) + "px Georgia, serif";
+    ctx.fillText(sat.name, X(hu) + 14 / state.scale, Y(hv) - 10 / state.scale);
+  });
+  /* Granule particles stream toward the archive node; masked ones fade out. */
+  if (!state.paused) { for (var s = 0; s < 3; s++) spawnParticle(t); }
+  particles = particles.filter(function (p) { return p.life < p.maxLife; });
+  particles.forEach(function (p) {
+    if (!state.paused) {
+      p.life++;
+      var k = Math.pow(p.life / p.maxLife, 2) * 0.02;
+      p.u += (ARCHIVE.u - p.u) * k; p.v += (ARCHIVE.v - p.v) * k - 0.0006;
+    }
+    var fade = 1 - p.life / p.maxLife;
+    ctx.globalAlpha = (p.masked ? 0.18 : 0.9) * fade;
+    ctx.fillStyle = p.masked ? "#94a3ab" : LAYERS[p.layer].color;
+    ctx.beginPath(); ctx.arc(X(p.u), Y(p.v), p.r / Math.sqrt(state.scale), 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  if (particles.length > 700) particles.splice(0, particles.length - 700);
+  /* Archive node. */
+  ctx.fillStyle = night() ? "#fbbf24" : "#b45309";
+  ctx.beginPath(); ctx.arc(X(ARCHIVE.u), Y(ARCHIVE.v), 6 / state.scale, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = night() ? "#fde68a" : "#7c3a06";
+  ctx.font = (12 / state.scale) + "px Georgia, serif";
+  ctx.fillText("DAAC archive", X(ARCHIVE.u) - 78 / state.scale, Y(ARCHIVE.v) + 4 / state.scale);
+  ctx.restore();
+}
+var start = performance.now();
+function frame(now) { draw(state.paused ? frame._t || 0 : (now - start) / 1000); if (!state.paused) frame._t = (now - start) / 1000; requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+
+/* Readouts, computed live from sliders with stated conditions. */
+function fmt(n, d) { return n.toLocaleString("en-CA", { maximumFractionDigits: d, minimumFractionDigits: d }); }
+function updateReadouts() {
+  var resM = RESOLUTIONS[state.resIdx];
+  var passesMonth = 30 / state.revisit;
+  var usable = passesMonth * (1 - state.cloud);
+  var passesWindow = state.windowDays / state.revisit;
+  var coverage = (1 - Math.pow(state.cloud, passesWindow)) * 100;
+  var cells = Math.pow(TILE_KM * 1000 / resM, 2);
+  var variables = enabledLayers().reduce(function (a, k) { return a + LAYERS[k].variables; }, 0);
+  var bytes = cells * BYTES_PER_CELL * Math.max(variables, 0) * passesWindow;
+  var volume = bytes >= 1e9 ? fmt(bytes / 1e9, 2) + " GB" : bytes >= 1e6 ? fmt(bytes / 1e6, 1) + " MB" : fmt(bytes / 1e3, 0) + " kB";
+  document.getElementById("usableOut").textContent = fmt(usable, 1);
+  document.getElementById("coverageOut").textContent = fmt(coverage, 1) + "%";
+  document.getElementById("volumeOut").textContent = variables ? volume : "0 (no layer on)";
+  document.getElementById("volumeLabel").textContent =
+    "data volume, " + state.windowDays + " days, " + variables + " variables, 4 bytes/cell, uncompressed (illustrative)";
+  document.getElementById("cellsOut").textContent = fmt(cells, 0);
+  document.getElementById("cloudOut").textContent = Math.round(state.cloud * 100) + "%";
+  document.getElementById("revisitOut").textContent = state.revisit + (state.revisit === 1 ? " day" : " days");
+  document.getElementById("resolutionOut").textContent = resM >= 1000 ? (resM / 1000) + " km" : resM + " m";
+  document.getElementById("windowOut").textContent = state.windowDays + (state.windowDays === 1 ? " day" : " days");
+}
+function bindSlider(id, fn) {
+  document.getElementById(id).addEventListener("input", function (e) { fn(parseFloat(e.target.value)); updateReadouts(); });
+}
+bindSlider("cloud", function (v) { state.cloud = v / 100; });
+bindSlider("revisit", function (v) { state.revisit = v; });
+bindSlider("resolution", function (v) { state.resIdx = Math.round(v); });
+bindSlider("window", function (v) { state.windowDays = v; });
+document.querySelectorAll(".layerBtn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var k = btn.getAttribute("data-layer");
+    state.layers[k] = !state.layers[k];
+    btn.setAttribute("aria-pressed", String(state.layers[k]));
+    updateReadouts();
+  });
+});
+updateReadouts();
+
+/* Collection cards open the same popup as canvas taps. */
+var popup = document.getElementById("popup");
+function showPopup(title, html) {
+  document.getElementById("popupTitle").textContent = title;
+  document.getElementById("popupBody").innerHTML = html;
+  popup.hidden = false;
+}
+document.getElementById("popupClose").addEventListener("click", function () { popup.hidden = true; });
+var cardsEl = document.getElementById("cards");
+COLLECTIONS.forEach(function (c) {
+  var b = document.createElement("button"); b.type = "button"; b.className = "card";
+  b.innerHTML = '<span class="tag ' + c.layer + '">' + LAYERS[c.layer].label + '</span><strong></strong><span></span>';
+  b.querySelector("strong").textContent = c.name;
+  b.querySelectorAll("span")[1].textContent = c.short;
+  b.addEventListener("click", function () {
+    showPopup(c.name, "<p>" + c.short + "</p><p>" + c.body + "</p>");
+    popup.scrollIntoView({ block: "nearest" });
+  });
+  cardsEl.appendChild(b);
+});
+
+/* Pan, wheel zoom, pinch zoom, tap popups. */
+var pointers = new Map(), dragDist = 0, lastPinch = 0;
+canvas.addEventListener("pointerdown", function (e) {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); dragDist = 0;
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (!pointers.has(e.pointerId)) return;
+  var prev = pointers.get(e.pointerId);
+  var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) { state.ox += dx; state.oy += dy; dragDist += Math.abs(dx) + Math.abs(dy); }
+  if (pointers.size === 2) {
+    var pts = Array.from(pointers.values());
+    var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (lastPinch > 0) zoomAt((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, d / lastPinch);
+    lastPinch = d; dragDist += 10;
+  }
+});
+function endPointer(e) {
+  var wasTap = pointers.size === 1 && dragDist < 6;
+  pointers.delete(e.pointerId); if (pointers.size < 2) lastPinch = 0;
+  if (wasTap) tapAt(e.clientX, e.clientY);
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", function (e) { pointers.delete(e.pointerId); lastPinch = 0; });
+function zoomAt(cx, cy, factor) {
+  var r = canvas.getBoundingClientRect();
+  var x = cx - r.left, y = cy - r.top;
+  var next = Math.max(0.6, Math.min(4, state.scale * factor));
+  var k = next / state.scale;
+  state.ox = x - (x - state.ox) * k; state.oy = y - (y - state.oy) * k;
+  state.scale = next;
+}
+canvas.addEventListener("wheel", function (e) { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 0.89); }, { passive: false });
+function tapAt(cx, cy) {
+  var r = canvas.getBoundingClientRect(), S = Math.max(W, H);
+  var u = ((cx - r.left - state.ox) / state.scale) / S;
+  var v = ((cy - r.top - state.oy) / state.scale) / (S * 0.72);
+  var t = frame._t || 0;
+  for (var i = 0; i < SATS.length; i++) {
+    var sat = SATS[i];
+    if (sat._hu !== undefined && Math.hypot(u - sat._hu, v - sat._hv) < 0.07) {
+      showPopup(sat.name + " swath",
+        "<p>One orbital pass paints the full swath band shown, wider than this 100 km tile: MODIS swaths span 2,330 km and VIIRS swaths span 3,040 km.</p>" +
+        "<p>Revisit slider: " + state.revisit + " day(s) between usable passes over this tile. Dashed lines mark earlier and later pass tracks; track spacing widens as revisit lengthens.</p>" +
+        "<p>Granule particles stream along-track toward the DAAC archive node. Grey particles were cloud-masked at acquisition.</p>");
+      return;
+    }
+  }
+  if (u < 0 || u > 1 || v < 0 || v > 1) { popup.hidden = true; return; }
+  var resM = RESOLUTIONS[state.resIdx];
+  var masked = isMasked(u, v, t), land = isLand(u, v);
+  var layers = enabledLayers();
+  var lines = layers.map(function (k) {
+    var val = cellValue(u, v, k);
+    if (k === "bio") return land ? "NDVI " + fmt(0.1 + val * 0.8, 2) + " (dimensionless)" : "Chlorophyll " + fmt(0.1 + val * 9, 1) + " mg/m3";
+    if (k === "phys") return (land ? "LST " : "SST ") + fmt(4 + val * 26, 1) + " °C; soil moisture " + fmt(0.05 + val * 0.35, 2) + " m3/m3";
+    return "AOD " + fmt(val * 0.9, 2) + " (dimensionless); NO2 column " + fmt(val * 8, 1) + " x10^15 molecules/cm2";
+  });
+  showPopup("Ground cell " + Math.floor(u * TILE_KM) + " km E, " + Math.floor(v * TILE_KM) + " km S",
+    "<p>" + (land ? "Land" : "Water") + " cell, " + (resM >= 1000 ? resM / 1000 + " km" : resM + " m") +
+    " resolution, " + (masked ? "<strong>cloud-masked</strong>: optical retrievals return fill values for this pass." : "<strong>clear</strong>: optical retrievals are usable for this pass.") + "</p>" +
+    (lines.length ? "<p>Illustrative values: " + lines.join("; ") + ".</p>" : "<p>No layer enabled. Turn on Biological, Physical, or Chemical.</p>"));
+}
+document.getElementById("pauseBtn").addEventListener("click", function () {
+  state.paused = !state.paused;
+  this.textContent = state.paused ? "Resume flow" : "Pause flow";
+  this.setAttribute("aria-pressed", String(state.paused));
+});
+document.getElementById("resetBtn").addEventListener("click", function () {
+  state.scale = 1; state.ox = 0; state.oy = 0; popup.hidden = true;
+});
+if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  state.paused = true;
+  var pb = document.getElementById("pauseBtn");
+  pb.textContent = "Resume flow"; pb.setAttribute("aria-pressed", "true");
+}
+
+/* White default; night toggle persists. */
+var themeBtn = document.getElementById("themeToggle");
+function applyTheme(nightOn) {
+  document.documentElement.setAttribute("data-theme", nightOn ? "night" : "day");
+  themeBtn.textContent = nightOn ? "Day" : "Night";
+  themeBtn.setAttribute("aria-pressed", String(nightOn));
+  try { localStorage.setItem("earthdata-field-theme", nightOn ? "night" : "day"); } catch (e) {}
+}
+var saved = null;
+try { saved = localStorage.getItem("earthdata-field-theme"); } catch (e) {}
+applyTheme(saved === "night");
+themeBtn.addEventListener("click", function () { applyTheme(!night()); });
+</script>
+</body>
+</html>
