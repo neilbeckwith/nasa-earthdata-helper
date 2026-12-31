@@ -1,8 +1,281 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Ten question quiz on NASA Earthdata and the CMR search API.">
-<title>Earthdata Quiz</title>
-<style>body{font-family:Georgia,serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.55;color:#1c2b33;background:#f7f5ef}button{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border:1px solid #b9b09a;border-radius:8px;background:#fff;font:inherit;cursor:pointer}.why{color:#345}</style><style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://quiz-gateway.neil-hm-beckwith.workers.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+    <link rel="icon" href="data:," />
+    <title>Earthdata Quiz</title>
+    <meta name="description" content="Light and Heavy NASA Earthdata quizzes, ten questions each, with explanations and sources, on collections, granules, and keyword search.">
+    <style>
+      button { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f7f5ef;
+        --surface: #ffffff;
+        --surface-2: #e9e4d8;
+        --ink: #1c2b33;
+        --muted: #4f5f66;
+        --line: #d8d2c2;
+        --accent: #0b5f7a;
+        --accent-dark: #084a61;
+        --accent-soft: #e0eef2;
+        --good: #177245;
+        --good-bg: #dff2e6;
+        --bad: #b3372c;
+        --bad-bg: #fbe7e3;
+        --gold: #0b5f7a;
+        --gold-bg: #e0eef2;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1a21;
+          --surface: #122933;
+          --surface-2: #1a3742;
+          --ink: #eaf2f2;
+          --muted: #a9c0c7;
+          --line: #2a4a56;
+          --accent: #7dd3e8;
+          --accent-dark: #a5e3f2;
+          --accent-soft: #173a45;
+          --good: #6fd598;
+          --good-bg: #173a2a;
+          --bad: #ff9d8f;
+          --bad-bg: #47241f;
+          --gold: #7dd3e8;
+          --gold-bg: #173a45;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 28px 18px 48px;
+      }
+
+      /* ---------- Header ---------- */
+      .masthead { margin-bottom: 22px; }
+      .backlink { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; color: var(--accent-dark); font-weight: 650; text-decoration: none; }
+      .backlink:hover { text-decoration: underline; }
+      .backlink:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+      .masthead .over {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 6px;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 600;
+        font-size: clamp(1.9rem, 6vw, 2.6rem);
+        line-height: 1.12;
+        margin: 0 0 8px;
+      }
+      .masthead p.lede { margin: 0; color: var(--muted); font-size: 1.02rem; max-width: 34em; }
+
+      /* ---------- Status bar ---------- */
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .status .count { color: var(--muted); font-weight: 500; }
+      .status .score b { color: var(--accent-dark); font-size: 1.05rem; }
+      .track {
+        height: 8px;
+        border-radius: 99px;
+        background: var(--surface-2);
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .track .fill {
+        height: 100%;
+        width: 0%;
+        background: var(--accent);
+        border-radius: 99px;
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .track .fill { transition: none; }
+      }
+
+      /* ---------- Card ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 26px 22px;
+      }
+      .qnum {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 8px;
+      }
+      h2.question {
+        font-size: clamp(1.2rem, 4.5vw, 1.45rem);
+        line-height: 1.35;
+        font-weight: 650;
+        margin: 0 0 20px;
+      }
+
+      /* ---------- Options ---------- */
+      .options { display: grid; gap: 10px; }
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        text-align: left;
+        font: inherit;
+        font-size: 1rem;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 13px 14px;
+        cursor: pointer;
+        min-height: 52px;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+      .opt:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .opt .letter {
+        flex: 0 0 auto;
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        background: var(--surface-2);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .opt .mark { margin-left: auto; flex: 0 0 auto; font-weight: 700; font-size: 1.05rem; }
+      .opt:disabled { cursor: default; opacity: 1; }
+      .opt.is-correct { border-color: var(--good); background: var(--good-bg); }
+      .opt.is-correct .letter { background: var(--good); color: #fff; }
+      .opt.is-correct .mark { color: var(--good); }
+      .opt.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
+      .opt.is-wrong .letter { background: var(--bad); color: #fff; }
+      .opt.is-wrong .mark { color: var(--bad); }
+      .opt.is-dim { opacity: 0.55; }
+
+      /* ---------- Feedback ---------- */
+      .feedback {
+        margin-top: 18px;
+        border-radius: 12px;
+        padding: 16px 16px 14px;
+        display: none;
+      }
+      .feedback.show { display: block; }
+      .feedback.good { background: var(--good-bg); }
+      .feedback.bad { background: var(--bad-bg); }
+      .feedback .verdict { font-weight: 700; margin: 0 0 4px; font-size: 1.02rem; }
+      .feedback.good .verdict { color: var(--good); }
+      .feedback.bad .verdict { color: var(--bad); }
+      .feedback p { margin: 0 0 6px; }
+      .feedback .source { margin: 0; font-size: 0.88rem; color: var(--muted); }
+      .feedback .source b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- Buttons ---------- */
+      .actions { margin-top: 20px; display: flex; justify-content: flex-end; }
+      .btn {
+        font: inherit;
+        font-weight: 650;
+        font-size: 1rem;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 26px;
+        min-height: 48px;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #0a1a21; } }
+      .btn:hover { background: var(--accent-dark); }
+      @media (prefers-color-scheme: dark) { .btn:hover { background: var(--accent); filter: brightness(1.12); } }
+      .btn:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 2px; }
+      .btn[hidden] { display: none; }
+
+      /* ---------- Intro & results ---------- */
+      .intro-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 22px;
+      }
+      .intro-meta span {
+        background: var(--surface-2);
+        border-radius: 99px;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .intro .actions, .results .actions { justify-content: flex-start; }
+      .results { text-align: left; }
+      .results .big-score {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3rem, 12vw, 4.2rem);
+        line-height: 1;
+        margin: 4px 0 6px;
+      }
+      .results .big-score small { font-size: 0.42em; color: var(--muted); }
+      .results .verdict-line { font-size: 1.15rem; font-weight: 650; margin: 0 0 8px; }
+      .results p.note { color: var(--muted); margin: 0; max-width: 32em; }
+      .breakdown { margin: 20px 0 4px; display: grid; gap: 8px; }
+      .breakdown .row {
+        display: flex; gap: 10px; align-items: baseline;
+        background: var(--surface-2);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.94rem;
+      }
+      .breakdown .row .tag { font-weight: 700; flex: 0 0 auto; }
+      .breakdown .row .tag.ok { color: var(--good); }
+      .breakdown .row .tag.no { color: var(--bad); }
+      .breakdown .row .ans { color: var(--muted); }
+      [hidden] { display: none !important; }
+
+      .level-picker { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 4px; }
+      .level-btn { font:inherit; text-align:left; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:12px; padding:13px 14px; cursor:pointer; min-height:64px; }
+      .level-btn b { display:block; font-size:1rem; }
+      .level-btn[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); }
+      .level-btn:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+      .turnstile-slot { min-height: 65px; margin: 18px 0; }
+      .status-line { color: var(--muted); margin: 12px 0 0; }
+      .status-line.error { color: var(--bad); font-weight: 650; }
+      .btn:disabled { opacity: 0.55; cursor: default; }
+      footer {
+        max-width: 680px;
+        margin: 26px auto 0;
+        padding: 0 18px 40px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+    </style>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <style id="wcag-a11y">/* WCAG 2.2 AA shared fixes 2026-12-24: visible focus, skip link, 24px targets, reduced motion */
 :focus-visible{outline:3px solid #d97706!important;outline-offset:2px}
 .skip-link{position:absolute;left:-9999px;top:0;background:#111827;color:#fff;padding:.6rem 1rem;z-index:999;border-radius:0 0 8px 0}
 .skip-link:focus{left:0;color:#fff}
@@ -14,22 +287,348 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body><a class="skip-link" href="#main">Skip to main content</a><main id="main" tabindex="-1"><h1>Earthdata Quiz</h1><p id="score" role="status"></p><div id="q"></div>
-</main><script>
-const Q=[
-["What does CMR stand for?",["Common Metadata Repository","Climate Model Registry","Coastal Monitoring Record"],0,"CMR is NASA's Common Metadata Repository, the catalogue behind Earthdata search."],
-["How does CMR collection search work?",["Search is public and free","Search takes a paid subscription","Search opens on weekends"],0,"Search is public, and anybody can get a free token for downloading data files."],
-["Where do FLUXNET collections sit in Earthdata?",["ORNL DAAC","OB.DAAC","PO.DAAC"],0,"FLUXNET tower collections are archived at ORNL DAAC."],
-["Which centre serves ocean colour?",["LP DAAC","OB.DAAC","NSIDC"],1,"OB.DAAC is the Ocean Biology Distributed Active Archive Center."],
-["What is a granule?",["A collection","One data file or scene in a collection","A search keyword"],1,"Collections contain granules, the individual files or scenes."],
-["Where should a token live?",["In the code","In an environment variable","In the README"],1,"An environment variable keeps the token in the shell environment."],
-["What format does Earthdata Helper print?",["CSV","JSON","XML"],1,"JSON, so results pipe into GIS and analysis tools."],
-["Which keyword finds tower carbon flux data?",["FLUXNET","MODIS","ICESat"],0,"FLUXNET is the tower network measuring ecosystem carbon and energy fluxes."],
-["Sea surface height comes mainly from?",["Altimetry","Rain gauges","Flux towers"],0,"Satellite altimeters measure sea surface height."],
-["What does short_name identify?",["The author","A collection, for granule search","The file size"],1,"Granule search takes the collection short name."]];
-let i=0,score=0,locked=false;const el=document.getElementById('q');
-function show(){locked=false;if(i>=Q.length){el.innerHTML='<h2>Quiz complete</h2><p>Score '+score+' of '+Q.length+'</p><p><a href="index.html">Back to Earthdata Helper</a></p>';return}
-const [t,opts,ans,why]=Q[i];el.innerHTML='<h2 tabindex="-1" id="qh">'+(i+1)+'. '+t+'</h2>'+opts.map((o,j)=>'<button onclick="pick('+j+')">'+o+'</button>').join('')+'<p class="why" id="why" role="status"></p>'}
-function pick(j){if(locked)return;locked=true;const [t,opts,ans,why]=Q[i];if(j===ans)score++;document.querySelectorAll('button').forEach(b=>b.disabled=true);document.getElementById('why').textContent=(j===ans?'Correct. ':'Correct answer: '+opts[ans]+'. ')+why;document.getElementById('score').textContent='Score '+score+' of '+Q.length;i++;setTimeout(show,2200)}
-show();
-</script></body></html>
+  <body><a class="skip-link" href="#main">Skip to main content</a>
+    <div class="wrap" id="main" role="main" tabindex="-1">
+      <header class="masthead">
+        <a class="backlink" href="https://neilbeckwith.github.io/nasa-earthdata-helper/">NASA Earthdata Helper</a>
+        <p class="over">NASA Earthdata Helper</p>
+        <h1>Earthdata Quiz</h1>
+        <p class="lede">Choose Light or Heavy. Each level has ten questions on Earthdata collections, granules, and keyword search, with explanations and sources.</p>
+      </header>
+
+      <!-- Status bar (quiz + results) -->
+      <div id="statusBar" hidden>
+        <div class="status">
+          <span class="count" id="qCount">Question 1 of 10</span>
+          <span class="score">Score&nbsp;<b id="scoreVal">0</b></span>
+        </div>
+        <div class="track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressTrack">
+          <div class="fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <section class="card intro" id="introCard">
+        <h2 class="question" style="margin-bottom:6px;">How it works</h2>
+        <p style="margin:0; color:var(--muted);">One question at a time. Pick an answer and you get the result right away, with a short explanation and the source behind it. The answer order changes every time you play. Questions arrive one at a time from the shared quiz gateway, grading uses server session state, and the first pick locks.</p>
+        <div class="intro-meta">
+          <span>10 questions</span>
+          <span>4 choices each</span>
+          <span>Instant feedback</span>
+        </div>
+        <div class="level-picker" role="group" aria-label="Quiz level">
+          <button class="level-btn" id="lightBtn" type="button" aria-pressed="true"><b>Light</b></button>
+          <button class="level-btn" id="heavyBtn" type="button" aria-pressed="false"><b>Heavy</b></button>
+        </div>
+        <p style="margin:0; color:var(--muted);">Cloudflare Turnstile runs the human check. The gateway stores a hashed session record during play.</p>
+        <div class="turnstile-slot" id="startTurnstile"></div>
+        <div class="actions">
+          <button class="btn" id="startBtn" type="button" disabled>Start the quiz</button>
+        </div>
+        <p class="status-line" id="startStatus" role="status" aria-live="polite">Running the human check…</p>
+      </section>
+
+      <!-- Quiz -->
+      <section class="card" id="quizCard" hidden aria-live="off">
+        <p class="qnum" id="qTopic"></p>
+        <h2 class="question" id="qText"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <p id="explain"></p>
+          <p class="source" id="sourceLine"></p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="nextBtn" type="button" hidden>Next question</button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="card results" id="resultsCard" hidden>
+        <p class="qnum" id="resultLevel">Your result</p>
+        <p class="big-score"><span id="finalScore">0</span><small> / 10</small></p>
+        <p class="verdict-line" id="finalVerdict"></p>
+        <p class="note" id="finalNote"></p>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="actions" style="margin-top:22px;">
+          <button class="btn" id="againBtn" type="button">Play again</button>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      <p>Companion to <a href="https://neilbeckwith.github.io/nasa-earthdata-helper/">NASA Earthdata Helper</a>, the read-only command line helper this quiz is drawn from.</p>
+      <p>Sources: National Aeronautics and Space Administration. (n.d.-a). <i>Common Metadata Repository search API</i>. https://cmr.earthdata.nasa.gov/search/ National Aeronautics and Space Administration. (n.d.-b). <i>Earthdata Login</i>. https://urs.earthdata.nasa.gov/</p>
+          <p>Earthdata Quiz build 2026-12-31.1. Answer options are shuffled each time you play.</p>
+    </footer>
+
+    <script>
+      "use strict";
+      var GATEWAY = "https://quiz-gateway.neil-hm-beckwith.workers.dev";
+      var SITEKEY = "0x4AAAAAAG51sYSUW2Xxl8p5";
+      var APP = "earthdata_helper";
+      var LETTERS = ["A", "B", "C", "D"];
+      var state = { sessionToken: null, level: "light", question: null, nextQuestion: null, score: 0, total: 10, busy: false, complete: false, breakdown: [] };
+      var startToken = null;
+      var startWidget = null;
+
+      function $(id) { return document.getElementById(id); }
+      var els = {
+        statusBar: $("statusBar"), qCount: $("qCount"), scoreVal: $("scoreVal"),
+        progressTrack: $("progressTrack"), progressFill: $("progressFill"),
+        introCard: $("introCard"), quizCard: $("quizCard"), resultsCard: $("resultsCard"),
+        qTopic: $("qTopic"), qText: $("qText"), options: $("options"),
+        feedback: $("feedback"), verdict: $("verdict"), explain: $("explain"),
+        sourceLine: $("sourceLine"), nextBtn: $("nextBtn"), startBtn: $("startBtn"),
+        againBtn: $("againBtn"), finalScore: $("finalScore"),
+        finalVerdict: $("finalVerdict"), finalNote: $("finalNote"), breakdown: $("breakdown")
+      };
+
+      function setStartStatus(text, error) {
+        var el = $("startStatus");
+        el.textContent = text;
+        el.className = "status-line" + (error ? " error" : "");
+      }
+      function refreshStart() { els.startBtn.disabled = !startToken || state.busy; }
+
+      function levelLabel(level) { return level === "heavy" ? "Heavy" : "Light"; }
+      function selectLevel(level) {
+        state.level = level;
+        $("lightBtn").setAttribute("aria-pressed", level === "light" ? "true" : "false");
+        $("heavyBtn").setAttribute("aria-pressed", level === "heavy" ? "true" : "false");
+      }
+
+      function renderWidget() {
+        if (!window.turnstile) return false;
+        if (startWidget === null) {
+          startWidget = turnstile.render("#startTurnstile", {
+            sitekey: SITEKEY,
+            action: APP + "_start",
+            theme: "auto",
+            callback: function (t) {
+              startToken = t;
+              setStartStatus("Human check passed. Ready when you are.");
+              refreshStart();
+            },
+            "expired-callback": function () {
+              startToken = null;
+              setStartStatus("The human check expired. It is running again.");
+              refreshStart();
+            },
+            "error-callback": function () {
+              startToken = null;
+              setStartStatus("The human check could not load. Check your connection and reload.", true);
+              refreshStart();
+            }
+          });
+        }
+        return true;
+      }
+      function resetWidget() {
+        startToken = null;
+        if (window.turnstile && startWidget !== null) turnstile.reset(startWidget);
+        refreshStart();
+      }
+
+      function api(path, payload) {
+        var headers = { "Content-Type": "application/json" };
+        if (state.sessionToken) headers.Authorization = "Bearer " + state.sessionToken;
+        return fetch(GATEWAY + path, { method: "POST", headers: headers, body: JSON.stringify(payload) })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) throw new Error(data.message || ("Quiz gateway returned " + res.status + "."));
+              return data;
+            });
+          });
+      }
+
+      function updateStatus(index, answered) {
+        els.qCount.textContent = "Question " + (index + 1) + " of " + state.total;
+        els.scoreVal.textContent = state.score;
+        var done = index + (answered ? 1 : 0);
+        els.progressFill.style.width = Math.round(done / state.total * 100) + "%";
+        els.progressTrack.setAttribute("aria-valuemax", state.total);
+        els.progressTrack.setAttribute("aria-valuenow", done);
+      }
+
+      function renderQuestion(question) {
+        state.question = question;
+        state.nextQuestion = null;
+        els.introCard.hidden = true;
+        els.resultsCard.hidden = true;
+        els.quizCard.hidden = false;
+        els.statusBar.hidden = false;
+        els.qTopic.textContent = question.topic || "";
+        els.qText.textContent = question.q;
+        els.feedback.className = "feedback";
+        els.nextBtn.hidden = true;
+        els.nextBtn.textContent = question.index === question.total - 1 ? "See your results" : "Next question";
+        els.options.innerHTML = "";
+        question.options.forEach(function (text, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt";
+          var letter = document.createElement("span");
+          letter.className = "letter";
+          letter.textContent = LETTERS[idx];
+          var label = document.createElement("span");
+          label.textContent = text;
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          mark.setAttribute("aria-hidden", "true");
+          btn.appendChild(letter);
+          btn.appendChild(label);
+          btn.appendChild(mark);
+          btn.addEventListener("click", function () { answer(idx); });
+          els.options.appendChild(btn);
+        });
+        updateStatus(question.index, false);
+        els.quizCard.scrollIntoView({ block: "start" });
+      }
+
+      function startQuiz() {
+        if (!startToken || state.busy) return;
+        state.busy = true;
+        refreshStart();
+        setStartStatus("Starting…");
+        api("/api/quiz/start", { app: APP, level: state.level, turnstileToken: startToken })
+          .then(function (data) {
+            state.sessionToken = data.sessionToken;
+            if (data.level) state.level = data.level;
+            state.score = data.score;
+            state.total = data.total;
+            state.complete = false;
+            state.breakdown = [];
+            renderQuestion(data.question);
+          })
+          .catch(function (err) { setStartStatus(err.message, true); })
+          .finally(function () {
+            state.busy = false;
+            resetWidget();
+          });
+      }
+
+      function answer(optionIndex) {
+        if (state.busy || !state.question) return;
+        state.busy = true;
+        var buttons = els.options.querySelectorAll(".opt");
+        buttons.forEach(function (b) { b.disabled = true; });
+        api("/api/quiz/answer", { questionIndex: state.question.index, optionIndex: optionIndex })
+          .then(function (data) {
+            state.score = data.score;
+            state.complete = data.complete;
+            state.nextQuestion = data.nextQuestion;
+            if (data.breakdown) state.breakdown = data.breakdown;
+            buttons.forEach(function (b, index) {
+              var mark = b.querySelector(".mark");
+              if (index === data.correctOptionIndex) {
+                b.classList.add("is-correct");
+                mark.textContent = "✓";
+              } else if (index === optionIndex) {
+                b.classList.add("is-wrong");
+                mark.textContent = "✕";
+              } else {
+                b.classList.add("is-dim");
+              }
+            });
+            els.feedback.className = "feedback show " + (data.correct ? "good" : "bad");
+            els.verdict.textContent = data.correct ? "Correct." : "Answer: " + data.correctText + ".";
+            els.explain.textContent = data.explain;
+            els.sourceLine.innerHTML = "";
+            var bEl = document.createElement("b");
+            bEl.textContent = "Source: ";
+            els.sourceLine.appendChild(bEl);
+            els.sourceLine.appendChild(document.createTextNode(data.source || ""));
+            els.nextBtn.hidden = false;
+            updateStatus(state.question.index, true);
+            els.nextBtn.focus();
+          })
+          .catch(function (err) {
+            els.feedback.className = "feedback show bad";
+            els.verdict.textContent = err.message;
+            els.explain.textContent = "";
+            els.sourceLine.textContent = "";
+            buttons.forEach(function (b) { b.disabled = false; });
+          })
+          .finally(function () { state.busy = false; });
+      }
+
+      function showResults() {
+        els.quizCard.hidden = true;
+        els.resultsCard.hidden = false;
+        els.qCount.textContent = "Finished";
+        els.scoreVal.textContent = state.score;
+        els.progressFill.style.width = "100%";
+        els.progressTrack.setAttribute("aria-valuenow", state.total);
+        els.finalScore.textContent = state.score;
+        $("resultLevel").textContent = "Your result · " + levelLabel(state.level);
+        var s = state.score, verdict, note;
+        if (s === 10) {
+          verdict = "A perfect run.";
+          note = "From keyword search to granule data links, every answer in place. Play again and the answer options will come in a new order.";
+        } else if (s >= 8) {
+          verdict = "Strong work.";
+          note = "You know this guide well. The breakdown below shows the correct answer for anything that tripped you up.";
+        } else if (s >= 5) {
+          verdict = "A solid start.";
+          note = "You have the shape of the subject. Check the breakdown below for the correct answers, then try again. The answer order changes every play.";
+        } else {
+          verdict = "Plenty to pick up here.";
+          note = "Earthdata search joins collections, granules, and data links in one workflow. The breakdown below gives the correct answer for each question, with the sources in the quiz itself if you play again.";
+        }
+        els.finalVerdict.textContent = verdict;
+        els.finalNote.textContent = note;
+        els.breakdown.innerHTML = "";
+        state.breakdown.forEach(function (h, i) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var tag = document.createElement("span");
+          tag.className = "tag " + (h.ok ? "ok" : "no");
+          tag.textContent = h.ok ? "✓" : "✕";
+          var txt = document.createElement("span");
+          var strong = document.createElement("b");
+          strong.textContent = (i + 1) + ". " + h.topic + ": ";
+          txt.appendChild(strong);
+          var ans = document.createElement("span");
+          ans.className = "ans";
+          ans.textContent = h.correctText;
+          txt.appendChild(ans);
+          row.appendChild(tag);
+          row.appendChild(txt);
+          els.breakdown.appendChild(row);
+        });
+        els.resultsCard.scrollIntoView({ block: "start" });
+        els.againBtn.focus();
+      }
+
+      $("lightBtn").addEventListener("click", function () { selectLevel("light"); });
+      $("heavyBtn").addEventListener("click", function () { selectLevel("heavy"); });
+      els.startBtn.addEventListener("click", startQuiz);
+      els.nextBtn.addEventListener("click", function () {
+        if (state.complete) showResults();
+        else if (state.nextQuestion) renderQuestion(state.nextQuestion);
+      });
+      els.againBtn.addEventListener("click", function () {
+        state.sessionToken = null;
+        state.score = 0;
+        state.complete = false;
+        state.breakdown = [];
+        els.resultsCard.hidden = true;
+        els.statusBar.hidden = true;
+        els.introCard.hidden = false;
+        setStartStatus("Running the human check…");
+        resetWidget();
+      });
+
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries++;
+        if (renderWidget() || tries > 50) {
+          clearInterval(timer);
+          if (!window.turnstile) setStartStatus("The human check could not load. Check your connection and reload.", true);
+        }
+      }, 200);
+    </script>
+  </body>
+</html>
