@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* nb-theme: white by default; Night mode choice persists */(function(){try{var t=localStorage.getItem("nb-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Interactive orbital swath and granule-flow field for choosing NASA Earthdata collections: revisit, cloud masking, resolution, and data volume over a study tile.">
 <title>Orbital Swath Field | NASA Earthdata Helper</title>
 <style>
 :root{--bg:#ffffff;--surface:#f4f8fa;--card:#ffffff;--text:#14232c;--muted:#4d626e;--border:#c9d8e0;--accent:#0b5f7a;--accent2:#b45309;--bio:#15803d;--phys:#0369a1;--chem:#b45309;--focus:#d97706}
-html[data-theme="night"]{--bg:#0a141c;--surface:#10202c;--card:#0f1e29;--text:#e6f0f5;--muted:#a8bfca;--border:#2a4354;--accent:#5ec8e6;--accent2:#fbbf24;--bio:#4ade80;--phys:#38bdf8;--chem:#fbbf24}
+html[data-theme="dark"]{--bg:#0a141c;--surface:#10202c;--card:#0f1e29;--text:#e6f0f5;--muted:#a8bfca;--border:#2a4354;--accent:#5ec8e6;--accent2:#fbbf24;--bio:#4ade80;--phys:#38bdf8;--chem:#fbbf24}
 *{box-sizing:border-box}
 body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--text);line-height:1.5}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -18,7 +19,7 @@ header,main,footer{max-width:1080px;margin:0 auto;padding:0 16px}
 .topbar a{color:var(--accent)}
 button{font:inherit;min-height:36px;min-width:36px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:6px 12px}
 button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
-html[data-theme="night"] button[aria-pressed="true"]{color:#06222e}
+html[data-theme="dark"] button[aria-pressed="true"]{color:#06222e}
 h1{font-size:1.9rem;margin:.2rem 0 .3rem}
 .lede{color:var(--muted);max-width:72ch;margin:.2rem 0 12px}
 .stage{position:relative;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
@@ -60,7 +61,7 @@ footer{padding:18px 16px 28px;color:var(--muted);font-size:.85rem}
 <header>
   <div class="topbar">
     <a href="index.html">&larr; NASA Earthdata Helper</a>
-    <button id="themeToggle" type="button" aria-pressed="false">Night</button>
+    <button id="themeToggle" type="button" aria-pressed="false">Night mode</button>
   </div>
   <h1>Orbital swath field</h1>
   <p class="lede">Satellite swaths sweep a 100 km &times; 100 km study tile. Particles are granule data flowing along each swath to the archive; grey cells are cloud-masked. Drag to pan, scroll or pinch to zoom, tap a satellite, a ground cell, or a collection card.</p>
@@ -233,7 +234,7 @@ function spawnParticle(t) {
     masked: isMasked(u, v, t), r: 1.4 + Math.random() * 1.8 });
 }
 var ARCHIVE = { u: 0.94, v: 0.06 };
-function night() { return document.documentElement.getAttribute("data-theme") === "night"; }
+function night() { return document.documentElement.getAttribute("data-theme") === "dark"; }
 
 function draw(t) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -481,14 +482,14 @@ if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 /* White default; night toggle persists. */
 var themeBtn = document.getElementById("themeToggle");
 function applyTheme(nightOn) {
-  document.documentElement.setAttribute("data-theme", nightOn ? "night" : "day");
-  themeBtn.textContent = nightOn ? "Day" : "Night";
+  document.documentElement.setAttribute("data-theme", nightOn ? "dark" : "light");
+  themeBtn.textContent = nightOn ? "Day mode" : "Night mode";
   themeBtn.setAttribute("aria-pressed", String(nightOn));
-  try { localStorage.setItem("earthdata-field-theme", nightOn ? "night" : "day"); } catch (e) {}
+  try { localStorage.setItem("nb-theme", nightOn ? "dark" : "light"); } catch (e) {}
 }
 var saved = null;
-try { saved = localStorage.getItem("earthdata-field-theme"); } catch (e) {}
-applyTheme(saved === "night");
+try { saved = localStorage.getItem("nb-theme"); } catch (e) {}
+applyTheme(saved === "dark");
 themeBtn.addEventListener("click", function () { applyTheme(!night()); });
 </script>
 </body>

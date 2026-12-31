@@ -2,6 +2,7 @@
 <html lang="en-CA">
   <head>
     <meta charset="utf-8" />
+<script>/* nb-theme: white by default; Night mode choice persists */(function(){try{var t=localStorage.getItem("nb-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://quiz-gateway.neil-hm-beckwith.workers.dev https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
@@ -13,7 +14,7 @@
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
 
       :root {
-        --bg: #f7f5ef;
+        --bg: #ffffff;
         --surface: #ffffff;
         --surface-2: #e9e4d8;
         --ink: #1c2b33;
@@ -30,8 +31,7 @@
         --gold-bg: #e0eef2;
         --radius: 16px;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
+      html[data-theme="dark"] {
           --bg: #0a1a21;
           --surface: #122933;
           --surface-2: #1a3742;
@@ -48,7 +48,6 @@
           --gold: #7dd3e8;
           --gold-bg: #173a45;
         }
-      }
 
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -211,9 +210,9 @@
         color: #fff;
         cursor: pointer;
       }
-      @media (prefers-color-scheme: dark) { .btn { color: #0a1a21; } }
+      html[data-theme="dark"] .btn { color: #0a1a21; }
       .btn:hover { background: var(--accent-dark); }
-      @media (prefers-color-scheme: dark) { .btn:hover { background: var(--accent); filter: brightness(1.12); } }
+      html[data-theme="dark"] .btn:hover { background: var(--accent); filter: brightness(1.12); }
       .btn:focus-visible { outline: 3px solid var(--accent-dark); outline-offset: 2px; }
       .btn[hidden] { display: none; }
 
@@ -286,8 +285,17 @@ input[type=range]{min-height:24px}
 a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<style id="nb-theme-style">/* nb-theme: white default, Night mode toggle (2026-12-31) */
+:root{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+.nb-theme-bar{display:flex;justify-content:flex-end;max-width:680px;margin:0 auto;padding:10px 16px 0}
+.nb-theme-toggle{font:inherit;font-size:.92rem;font-weight:650;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.nb-theme-toggle:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+html[data-theme="dark"] .nb-theme-toggle{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .opt.is-correct .letter{color:#0b2417}html[data-theme="dark"] .opt.is-wrong .letter{color:#2b0f0c}
+</style>
 </head>
   <body><a class="skip-link" href="#main">Skip to main content</a>
+<div class="nb-theme-bar"><button class="nb-theme-toggle" type="button" aria-pressed="false" aria-label="Night mode">Night mode</button></div>
     <div class="wrap" id="main" role="main" tabindex="-1">
       <header class="masthead">
         <a class="backlink" href="https://neilbeckwith.github.io/nasa-earthdata-helper/">NASA Earthdata Helper</a>
@@ -630,5 +638,6 @@ a[href$="quiz.html"]{display:inline-block;padding:.3rem 0}
         }
       }, 200);
     </script>
-  </body>
+  <script>/* nb-theme toggle */(function(){var b=document.querySelector(".nb-theme-toggle");if(!b)return;function sync(){b.setAttribute("aria-pressed",document.documentElement.getAttribute("data-theme")==="dark"?"true":"false");}sync();b.addEventListener("click",function(){var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",next);try{localStorage.setItem("nb-theme",next);}catch(e){}sync();if(typeof window.update==="function"){try{window.update();}catch(e){}}});})();</script>
+</body>
 </html>
